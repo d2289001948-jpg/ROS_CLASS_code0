@@ -1,85 +1,60 @@
-# Week 5 — 自主循线 (Vision-based Line Following)
+# Week 5 — 自主循线 + AprilTag 视觉识别 + 手势控制 + 机械臂抓取
 
-## 功能
-
-基于 HSV 颜色阈值分割的视觉循线。摄像头实时采集图像，提取指定颜色线条的中心坐标偏差，通过比例控制器输出 `/cmd_vel` 使小车沿线条前进。
-
-## 原理
-
-```
-Camera (/camera/color/image_raw)
-    |
-    v
-BGR -> HSV 色彩空间转换
-    |
-    v
-HSV 颜色阈值分割 (蓝色线条)
-    |
-    v
-中值滤波去噪 + 仅保留图像底部 1/6 区域
-    |
-    v
-计算轮廓矩 -> 质心 cx
-    |
-    v
-err = cx - w/2 (线条中心偏差)
-    |
-    v
-linear_x = 0.2 m/s, angular_z = -err / 120
-    |
-    v
-/cmd_vel (Twist)
-```
-
-## 文件
+## 本分支文件
 
 | 文件 | 功能 |
 |------|------|
-| `follow_line.py` | 主节点：视觉循线 + 比例控制 |
+| `follow_line.py` | 基于 HSV 颜色阈值分割的视觉循线，比例控制器输出 /cmd_vel |
 
-## 关键参数
+## 关联文件（在 week4 分支的工作空间中）
 
-| 参数 | 默认值 | 说明 |
-|------|--------|------|
-| hmin/hmax | 15/25 | 蓝色色调范围 |
-| smin/smax | 120/160 | 饱和度范围 |
-| vmin/vmax | 130/210 | 明度范围 |
-| linear_x | 0.2 m/s | 前进速度 |
-| angular_z | -err/120 | 角速度比例控制 |
-| search_top | 5*h/6 | 只搜索图像底部 1/6 |
+> 以下文件因历史原因存放在 [week4 分支](../../tree/week4/dhy_class_3/src/) 的 dhy_class_3 工作空间中，点击文件名直接跳转查看代码：
+
+### AprilTag 视觉识别
+
+| 文件 | 功能 | 跳转 |
+|------|------|------|
+| `apriltag_follow.py` | AprilTag 标签跟踪，视觉伺服使小车逼近目标标签 | [查看](../../blob/week4/dhy_class_3/src/dhy_gesture_pkg/scripts/apriltag_follow.py) |
+
+### 手势识别控制
+
+| 文件 | 功能 | 跳转 |
+|------|------|------|
+| `gesture_movement.py` | 手势识别控制机械臂或小车移动 | [查看](../../blob/week4/dhy_class_3/src/dhy_gesture_pkg/scripts/gesture_movement.py) |
+| `upros_gesture.py` | 手势识别基础库 | [查看](../../blob/week4/dhy_class_3/src/dhy_gesture_pkg/scripts/upros_gesture.py) |
+
+### 机械臂抓取
+
+| 文件 | 功能 | 跳转 |
+|------|------|------|
+| `tag_follow_grab.py` | AprilTag 跟踪 + 机械臂自动抓取（Python） | [查看](../../blob/week4/dhy_class_3/src/dhy_gesture_pkg/scripts/tag_follow_grab.py) |
+| `tag_grab.cpp` | 语音触发机械臂抓取节点（C++） | [查看](../../blob/week4/dhy_class_3/src/dhy_gesture_pkg/src/tag_grab.cpp) |
 
 ## 启动
 
+### 自主循线
 ```bash
-# 终端 1：底盘驱动 + 摄像头
-source ~/upros_class_code/devel/setup.bash
-source ~/dhy_ros_class_ws/devel/setup.bash
-roslaunch voice_pkg camera.launch
-roslaunch upros_bringup bringup_w2a.launch
-
-# 终端 2：循线节点
-source ~/dhy_ros_class_ws/devel/setup.bash
 rosrun dhy_class_pkg follow_line.py
-
-# 终端 3：使能移动（发送 1 开始，发送 0 停止）
 rostopic pub /enable_move std_msgs/Int16 "data: 1"
 ```
 
-## 可视化
-
+### AprilTag 跟踪 + 抓取（需 week4 分支的完整 dhy_class_3 工作空间）
 ```bash
-# 本地 Rviz 查看掩码和检测结果
-rosrun rviz rviz
-# 添加 /image_mask 和 /image_result 话题
+cd dhy_class_3
+roslaunch upros_bringup recognize_apriltag.launch
+rosrun dhy_gesture_pkg tag_follow_grab.py      # Python 版
+rosrun dhy_gesture_pkg tag_grab_node           # C++ 版
+```
+
+## 视觉循线原理
+
+```
+Camera -> BGR to HSV -> 蓝色阈值分割 -> 中值滤波 -> 质心计算
+  -> err = cx - w/2 -> angular_z = -err/120, linear_x = 0.2 -> /cmd_vel
 ```
 
 ## 依赖
 
-- ROS Noetic
-- OpenCV + cv_bridge
-- 摄像头驱动（/camera/color/image_raw）
-- 底盘驱动（/cmd_vel）
-
-## 调整 HSV 阈值
-
-不同光照/颜色线条需要调整 HSV 参数，可通过 `rosrun rqt_reconfigure rqt_reconfigure` 动态调参，或直接修改 `follow_line.py` 中的 `self.hmin/hmax/smin/smax/vmin/vmax` 初始值。
+- ROS Noetic + OpenCV + cv_bridge
+- apriltag Python 库
+- upros_bringup + upros_arm

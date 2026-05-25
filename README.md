@@ -1,63 +1,47 @@
-# ROS 课程实验代码
+# ROS 课程实验代码总览
 
-ROS Noetic 小车室内导航与视觉实验合集。包含完整工作空间（早期版本）及按周独立组织的实验代码分支。
+ROS Noetic 小车室内导航、视觉与机械臂实验合集。不同周的实验代码分散在两个仓库的不同分支中。
 
-## 仓库结构
+## 仓库索引
 
-### main 分支
+### 本仓库 (ROS_CLASS_code0) — Week 4-7
 
-| 文件 | 说明 |
-|------|------|
-|  | 完整 ROS 工作空间压缩包（**旧版**，仅供参考，最新代码以各实验分支为准） |
-|  | 本文件，仓库总览与实验导航 |
+| 分支 | 周 | 实验内容 |
+|------|----|----------|
+| [](../../tree/week4) | 4 | 机械臂仿真 (Gazebo + URDF + ROS Control) |
+| [](../../tree/week5) | 5 | 自主循线 (HSV 视觉线跟踪) |
+| [](../../tree/week6) | 6 | 自动顺序导航 A/B (move_base 状态机) |
+| [](../../tree/week7) | 7 | 语音控制导航 A/B (语音识别 + 状态机) |
 
-### 实验分支 — 按周独立组织
+### 另一仓库 (ROS_class_code) — Week 1-2
 
-| 分支 | 实验内容 | 核心功能 |
-|------|----------|----------|
-| [](../../tree/week4) | 视觉识别与机械臂控制 | 手势识别、AprilTag 跟踪与抓取、里程计方形轨迹（含 build/devel 完整工作空间） |
-| [](../../tree/week5) | 自主循线 | 基于 HSV 颜色阈值分割的视觉循线，摄像头实时采集图像，比例控制器输出  |
-| [](../../tree/week6) | 自动顺序导航 A/B | 纯导航状态机（IDLE → GO_TO_FIRST → GO_TO_SECOND → GO_HOME），move_base 多目标点顺序导航 |
-| [](../../tree/week7) | 语音控制导航 A/B | 语音识别 + 状态机导航，说"去A点"自动完成 A→B→HOME 完整导航流程 |
+| 仓库 | 周 | 实验内容 |
+|------|----|----------|
+| [](https://github.com/d2289001948-jpg/ROS_class_code) | 1 | 消息订阅发布 (odom_square 方形轨迹) |
+| [](https://github.com/d2289001948-jpg/ROS_class_code) | 2 | 传感器避障自旋 (ros_bump + ros_sonic) |
 
-## 实验概览
+## 实验时间线
 
-
+| 周 | 实验 | 状态 | 代码位置 |
+|----|------|------|----------|
+| 1 | 消息订阅发布 | 已完成 | [ROS_class_code](https://github.com/d2289001948-jpg/ROS_class_code) main 分支 |
+| 2 | 传感器避障自旋 | 已完成 | [ROS_class_code](https://github.com/d2289001948-jpg/ROS_class_code) main 分支 |
+| 3 | rqt + rviz 调试 | 未完成 | — |
+| 4 | 机械臂仿真 | 已完成 | [ROS_CLASS_code0](../../tree/week4) week4 分支 |
+| 5 | 自主循线 + AprilTag + 手势识别 | 已完成 | [ROS_CLASS_code0](../../tree/week5) week5 分支 + week4 分支的 dhy_gesture_pkg |
+| 6 | 自动顺序导航 A/B | 已完成 | [ROS_CLASS_code0](../../tree/week6) week6 分支 |
+| 7 | 语音控制导航 A/B | 已完成 | [ROS_CLASS_code0](../../tree/week7) week7 分支 |
 
 ## 硬件平台
 
 - 机器人底盘：全向轮小车
-- 传感器：激光雷达、RGB-D 摄像头、IMU
+- 传感器：激光雷达、RGB-D 摄像头、IMU、碰撞/TOF 传感器
 - 执行器：多轴机械臂（Week 4）
-- 计算平台：aarch64 Ubuntu 20.04 + ROS Noetic
-
-## 导航点坐标（Week 6/7）
-
-| 点 | x | y | yaw (rad) |
-|----|---|---|------------|
-| A | 1.275339 | 1.672951 | -0.007596 |
-| B | 1.672486 | 0.302585 | 1.270203 |
-| HOME | 0.110518 | 0.059133 | -0.196284 |
-
-> 坐标随地图变化更新，使用  记录实际坐标。
+- 计算平台：aarch64 Ubuntu 20.04 + ROS Noetic + Gazebo
 
 ## 快速开始
 
-branch 'week4' set up to track 'origin/week4'.
-branch 'week5' set up to track 'origin/week5'.
-branch 'week6' set up to track 'origin/week6'.
-branch 'week7' set up to track 'origin/week7'.
-
-## 依赖
-
-| 依赖 | 用途 |
-|------|------|
-| ROS Noetic | 机器人操作系统 |
-| move_base + TEB Local Planner | 全局/局部路径规划（Week 6/7） |
-| jieba | 中文分词（Week 7 语音指令解码） |
-| OpenCV + cv_bridge | 图像处理（Week 4/5） |
-| apriltag | 标签检测（Week 4） |
-| upros_bringup | 底盘驱动 |
-| upros_navigation | 地图加载 + 导航参数配置 |
-| upros_chat | 语音识别 + TTS（Week 7） |
-| upros_arm | 机械臂控制（Week 4） |
+Your branch is up to date with 'origin/week4'.
+Your branch is up to date with 'origin/week5'.
+Your branch is up to date with 'origin/week6'.
+Your branch is up to date with 'origin/week7'.

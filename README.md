@@ -1,68 +1,57 @@
-# ROS Class Code - dhy
+# Week 4 — 机械臂仿真 (Gazebo Arm Simulation)
 
-本仓库包含 ROS 课程实验代码（dhy 工作空间），对应 dhy_ros_class_ws。
+基于 Gazebo + ROS Control 的多轴机械臂仿真实验。
 
-## 实验一：里程计方形运动（odom_square）
+## 功能
 
-包名：clas_pkg
-文件：src/odom_square.cpp
-功能：使用里程计反馈控制小车走正方形轨迹（前进+转向×4次）。
-关键话题：
-- 订阅 /odom (nav_msgs/Odometry)
-- 发布 /cmd_vel (geometry_msgs/Twist)
+- 6 轴机械臂 URDF 模型定义
+- Gazebo 物理仿真环境启动
+- 键盘控��机械臂各关节
+- ROS Control 关节状态发布与控制
 
-## 实验二：图像巡线（follow_line）
+## 文件结构
 
-包名：dhy_class_pkg
-文件：scripts/follow_line.py
-功能：订阅摄像头图像，使用 OpenCV 识别地面线条，控制小车沿线行驶。
-关键话题：
-- 订阅 /camera/color/image_raw (sensor_msgs/Image)
-- 发布 /cmd_vel (geometry_msgs/Twist)
+| 包 | 文件 | 功能 |
+|----|------|------|
+| `dhy_arm_description` | `urdf/arm.urdf` | 机械臂 URDF 模型 |
+| `dhy_arm_description` | `launch/arm_gazebo.launch` | Gazebo 仿真启动文件 |
+| `dhy_arm_description` | `config/arm_controllers.yaml` | 关节控制器参数 |
+| `dhy_arm_description` | `config/joint_state.yaml` | 关节状态发布器配置 |
+| `dhy_arm_description` | `scripts/arm_keyboard_ctrl.py` | 键盘控制机械臂节点 |
+| `dhy_arm_description` | `meshes/arm/` | 机械臂各连杆 STL 模型文件 |
+| `dhy_robot_description` | `urdf/` | 基础机器人 URDF/Xacro 模型 |
+| `dhy_robot_description` | `launch/display.launch` | Rviz 显示机器人模型 |
+| `dhy_robot_description` | `launch/gazebo.launch` | Gazebo 基础仿真 |
 
-## 实验三：手势识别控制（gesture_movement）
+## 启动
 
-包名：dhy_gesture_pkg
-文件：scripts/gesture_movement.py, scripts/upros_gesture.py
-功能：通过摄像头识别手势，控制机械臂或小车动作。
+```bash
+# 终端 1：启动 Gazebo 机械臂仿真
+roslaunch dhy_arm_description arm_gazebo.launch
 
-## 实验四：AprilTag 跟随（apriltag_follow）
+# 终端 2：键盘控制机械臂关节
+rosrun dhy_arm_description arm_keyboard_ctrl.py
 
-包名：dhy_gesture_pkg
-文件：scripts/apriltag_follow.py
-功能：检测 tag36h11 标签，控制小车跟随目标标签。
-关键话题：
-- 订阅 /camera/color/image_raw
-- 发布 /cmd_vel, /image_result
+# 查看机器人模型（Rviz）
+roslaunch dhy_robot_description display.launch
+```
 
-## 实验五：AprilTag 抓取（tag_follow_grab）
+## 依赖
 
-包名：dhy_gesture_pkg
-文件：scripts/tag_follow_grab.py, src/tag_grab.cpp
-功能：
-1. 小车跟随 AprilTag(tag_1)，base_link->tag_1 前向距离<=0.35m 停车
-2. 读取 arm_base_link->tag_1 坐标转换为机械臂坐标(mm)并夹紧范围
-3. 抓取序列：松开->移动->连抓3次->归零(保持夹紧)
+- ROS Noetic
+- Gazebo
+- ros_control
+- joint_state_publisher
+- robot_state_publisher
 
-坐标映射(ROS -> 机械臂 mm):
-  arm_x = clamp(-yr*1000, -130, 130)
-  arm_y = clamp( xr*1000,   30, 190)
-  arm_z = clamp( zr*1000+10, 40, 230)
+## 备注
 
-关键服务：
-  /upros_arm_control/arm_pos_service_open (ArmPosition)
-  /upros_arm_control/zero_service, grab_service, release_service (Empty)
+本分支为完整工作空间（包含 build/devel），其他实验代码也在此空间中：
 
-## 运行说明
+| 包 | 文件 | 所属周 |
+|----|------|--------|
+| `clas_pkg` | `odom_square.cpp` | Week 1 — 里程计方形（代码已在 [ROS_class_code](https://github.com/d2289001948-jpg/ROS_class_code)） |
+| `dhy_class_pkg` | `follow_line.py` 等 | Week 5 — 自主循线（代码在 week5 分支） |
+| `dhy_gesture_pkg` | `apriltag_follow.py` 等 | Week 5 — AprilTag + 手势识别 + 机械臂抓取（代码在 week5 分支和本分支） |
 
-  # 启动机器人基础环境
-  roslaunch upros_bringup bringup_w2a.launch
-
-  # 启动 AprilTag 识别（实验四、五）
-  roslaunch upros_bringup recognize_apriltag.launch
-
-  # 实验五：跟随+抓取（Python版）
-  rosrun dhy_gesture_pkg tag_follow_grab.py
-
-  # 实验五：手动抓取（C++版）
-  rosrun dhy_gesture_pkg tag_grab_node
+建议以各周的独立分支为主要代码来源，本分支作为完整工作空间备份。

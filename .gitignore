@@ -1,0 +1,20 @@
+# ROS build artifacts
+build/
+devel/
+logs/
+install/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# Claude
+.claude/
+
+# catkin
+.catkin_tools/

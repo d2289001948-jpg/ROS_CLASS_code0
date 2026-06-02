@@ -1,0 +1,4 @@
+<launch>
+  <!-- 动态速度控制节点，使用 rqt_reconfigure 调整速度参数 -->
+  <node name="dynamic_speed_controller" pkg="dhy_pkg3" type="ros_param" output="screen"/>
+</launch>
